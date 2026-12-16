@@ -147,43 +147,30 @@ df_customers = pd.read_sql("""
 # purchased by fewer than 20 different customers
 
 df_under_20 = pd.read_sql("""
-    WITH low_purchaser_products AS (
-        SELECT
-            orderDetails.productCode
-        FROM orderDetails
-        INNER JOIN orders
-            ON orderDetails.orderNumber = orders.orderNumber
-        GROUP BY orderDetails.productCode
-        HAVING COUNT(DISTINCT orders.customerNumber) < 20
-    )
-
     SELECT DISTINCT
         employees.employeeNumber,
         employees.firstName,
         employees.lastName,
         offices.city,
         offices.officeCode
-
     FROM employees
-
-    INNER JOIN offices
+    JOIN offices
         ON employees.officeCode = offices.officeCode
-
-    INNER JOIN customers
+    JOIN customers
         ON employees.employeeNumber = customers.salesRepEmployeeNumber
-
-    INNER JOIN orders
+    JOIN orders
         ON customers.customerNumber = orders.customerNumber
-
-    INNER JOIN orderDetails
+    JOIN orderDetails
         ON orders.orderNumber = orderDetails.orderNumber
-
     WHERE orderDetails.productCode IN (
-        SELECT productCode
-        FROM low_purchaser_products
+        SELECT orderDetails.productCode
+        FROM orderDetails
+        JOIN orders
+            ON orderDetails.orderNumber = orders.orderNumber
+        GROUP BY orderDetails.productCode
+        HAVING COUNT(DISTINCT orders.customerNumber) < 20
     )
-
-    ORDER BY employees.employeeNumber
+    ORDER BY employees.firstName, employees.lastName
 """, conn)
 
 
