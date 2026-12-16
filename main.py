@@ -11,12 +11,11 @@ pd.read_sql("""
 """, conn)
 
 
-# STEP 1: Find all employees working in Boston
+# STEP 1: Find employees working in Boston
 df_boston = pd.read_sql("""
     SELECT
         employees.firstName,
-        employees.lastName,
-        employees.jobTitle
+        employees.lastName
     FROM employees
     INNER JOIN offices
         ON employees.officeCode = offices.officeCode
@@ -144,8 +143,9 @@ df_customers = pd.read_sql("""
 """, conn)
 
 
-# STEP 10: Find employees who sold products purchased
-# by fewer than 20 different customers
+# STEP 10: Find employees who sold products
+# purchased by fewer than 20 different customers
+
 df_under_20 = pd.read_sql("""
     WITH low_purchaser_products AS (
         SELECT
@@ -163,19 +163,27 @@ df_under_20 = pd.read_sql("""
         employees.lastName,
         offices.city,
         offices.officeCode
+
     FROM employees
+
     INNER JOIN offices
         ON employees.officeCode = offices.officeCode
+
     INNER JOIN customers
         ON employees.employeeNumber = customers.salesRepEmployeeNumber
+
     INNER JOIN orders
         ON customers.customerNumber = orders.customerNumber
+
     INNER JOIN orderDetails
         ON orders.orderNumber = orderDetails.orderNumber
+
     WHERE orderDetails.productCode IN (
         SELECT productCode
         FROM low_purchaser_products
     )
+
+    ORDER BY employees.employeeNumber
 """, conn)
 
 
