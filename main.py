@@ -175,4 +175,4 @@ df_under_20 = pd.read_sql("""
 
 
 # STEP 11: Close the connection
-conn.close()
+# conn.close()
